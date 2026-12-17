@@ -61,14 +61,20 @@ target_include_directories(amgcl INTERFACE
     $<INSTALL_INTERFACE:include>
     )
 
-find_package(OpenMP)
-if (OPENMP_FOUND)
-    target_compile_options(amgcl INTERFACE ${OpenMP_CXX_FLAGS})
-    target_link_libraries(amgcl INTERFACE
-        $<$<CXX_COMPILER_ID:GNU>:${OpenMP_CXX_FLAGS}>
-        $<$<CXX_COMPILER_ID:Clang>:${OpenMP_CXX_FLAGS}>
-        $<$<CXX_COMPILER_ID:Intel>:${OpenMP_CXX_FLAGS}>
-        )
+# OpenMP is enabled by default when the toolchain provides it, but it can be
+# disabled explicitly (e.g. to build a single-threaded application) with
+# -DAMGCL_USE_OPENMP=OFF.
+option(AMGCL_USE_OPENMP "Enable OpenMP support for the CPU backend" ON)
+if (AMGCL_USE_OPENMP)
+    find_package(OpenMP)
+    if (OPENMP_FOUND)
+        target_compile_options(amgcl INTERFACE ${OpenMP_CXX_FLAGS})
+        target_link_libraries(amgcl INTERFACE
+            $<$<CXX_COMPILER_ID:GNU>:${OpenMP_CXX_FLAGS}>
+            $<$<CXX_COMPILER_ID:Clang>:${OpenMP_CXX_FLAGS}>
+            $<$<CXX_COMPILER_ID:Intel>:${OpenMP_CXX_FLAGS}>
+            )
+    endif ()
 endif ()
 
 #----------------------------------------------------------------------------
