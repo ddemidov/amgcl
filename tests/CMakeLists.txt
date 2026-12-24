@@ -54,6 +54,7 @@ add_amgcl_test(test_solver_complex    test_solver_complex.cpp)
 add_amgcl_test(test_solver_block_crs  test_solver_block_crs.cpp)
 add_amgcl_test(test_solver_ns_builtin test_solver_ns_builtin.cpp)
 add_amgcl_test(test_io                test_io.cpp)
+add_amgcl_test(test_pointwise_aggregates test_pointwise_aggregates.cpp)
 
 # The macro is defined for this target only; all other tests use the default path.
 add_amgcl_test(test_deterministic_reductions test_deterministic_reductions.cpp)

@@ -566,7 +566,7 @@ pointwise_matrix(const crs<value_type, col_type, ptr_type> &A, unsigned block_si
                     ptr_type end = e[k];
 
                     while(beg < end) {
-                        col_type c = A.col[beg++];
+                        col_type c = A.col[beg];
 
                         if (c >= col_end) {
                             if (done) {
@@ -578,6 +578,8 @@ pointwise_matrix(const crs<value_type, col_type, ptr_type> &A, unsigned block_si
 
                             break;
                         }
+
+                        ++beg;
                     }
 
                     j[k] = beg;
@@ -632,8 +634,6 @@ pointwise_matrix(const crs<value_type, col_type, ptr_type> &A, unsigned block_si
 
                     while(beg < end) {
                         col_type c = A.col[beg];
-                        S v = math::norm(A.val[beg]);
-                        ++beg;
 
                         if (c >= col_end) {
                             if (done) {
@@ -646,6 +646,8 @@ pointwise_matrix(const crs<value_type, col_type, ptr_type> &A, unsigned block_si
                             break;
                         }
 
+                        S v = math::norm(A.val[beg]);
+                        ++beg;
 
                         if (first) {
                             first = false;
