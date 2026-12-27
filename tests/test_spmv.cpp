@@ -17,6 +17,7 @@ void amgcl_check_impl(bool cond, const char *expr, int line) {
 #  define AMGCL_CHECK(cond) amgcl_check_impl(static_cast<bool>(cond), #cond, __LINE__)
 #endif
 
+#include <algorithm>
 #include <cmath>
 #include <complex>
 #include <cstdint>
@@ -39,6 +40,19 @@ void amgcl_check_impl(bool cond, const char *expr, int line) {
 #include "sample_problem.hpp"
 
 namespace {
+
+#if defined(AMGCL_TEST_REQUIRE_AVX2_FMA)
+#  if !defined(__AVX2__) || !defined(__FMA__)
+#    error "AMGCL_TEST_REQUIRE_AVX2_FMA requires AVX2 and FMA compiler flags"
+#  endif
+#  if (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(_M_X64))
+__attribute__((target("no-avx,no-avx2,no-fma")))
+bool host_supports_avx2_fma() {
+    __builtin_cpu_init();
+    return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
+}
+#  endif
+#endif
 
 template <typename V, typename C, typename P>
 void check_crs_spmv_and_residual(double tol) {
@@ -255,6 +269,11 @@ void check_poisson_amg_solve(double tol) {
 }
 
 void run_all_spmv_tests() {
+#if defined(AMGCL_TEST_REQUIRE_AVX2_FMA) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(_M_X64))
+    if (!host_supports_avx2_fma()) {
+        return;
+    }
+#endif
     check_crs_spmv_and_residual<double, ptrdiff_t, ptrdiff_t>(1e-12);
     check_crs_spmv_and_residual<double, int,       ptrdiff_t>(1e-12);
     check_crs_spmv_and_residual<double, int,       int      >(1e-12);

@@ -57,6 +57,15 @@ add_amgcl_test(test_io                test_io.cpp)
 add_amgcl_test(test_pointwise_aggregates test_pointwise_aggregates.cpp)
 add_amgcl_test(test_spmv              test_spmv.cpp)
 
+option(AMGCL_TEST_AVX2 "Build optional AVX2+FMA SpMV test target on x86-64" ON)
+if (AMGCL_TEST_AVX2
+    AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
+    AND (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"))
+    add_amgcl_test(test_spmv_avx2 test_spmv.cpp)
+    target_compile_options(test_spmv_avx2 PRIVATE -mavx2 -mfma)
+    target_compile_definitions(test_spmv_avx2 PRIVATE AMGCL_TEST_REQUIRE_AVX2_FMA)
+endif()
+
 # The macro is defined for this target only; all other tests use the default path.
 add_amgcl_test(test_deterministic_reductions test_deterministic_reductions.cpp)
 target_compile_definitions(test_deterministic_reductions PRIVATE AMGCL_DETERMINISTIC_REDUCTIONS)
