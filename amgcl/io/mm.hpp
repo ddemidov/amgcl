@@ -271,14 +271,20 @@ class mm_reader {
             precondition(row_beg >= 0 && row_end <= n,
                     "Wrong subset of rows is requested");
 
+            precondition(!_symmetric || n == m, format_error("symmetric array must be square"));
             val.resize((row_end - row_beg) * m);
 
+            // Symmetric arrays store only the lower triangle, column by column.
             for(ptrdiff_t j = 0; j < m; ++j) {
-                for(ptrdiff_t i = 0; i < n; ++i) {
+                const bool mirror = _symmetric && row_beg <= j && j < row_end;
+                for(ptrdiff_t i = _symmetric ? j : 0; i < n; ++i) {
                     precondition(std::getline(f, line), format_error("unexpected eof"));
-                    if (row_beg <= i && i < row_end) {
+                    const bool direct = row_beg <= i && i < row_end;
+                    if (direct || mirror) {
                         is.clear(); is.str(line);
-                        val[(i - row_beg) * m + j] = read_value<Val>(is);
+                        const Val v = read_value<Val>(is);
+                        if (direct) val[(i - row_beg) * m + j] = v;
+                        if (mirror && i != j) val[(j - row_beg) * m + i] = v;
                     }
                 }
             }
