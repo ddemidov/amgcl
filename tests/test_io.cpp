@@ -48,5 +48,21 @@ BOOST_AUTO_TEST_CASE(io_mm)
     }
 }
 
+BOOST_AUTO_TEST_CASE(io_mm_symmetric_array)
+{
+    std::ofstream("test_io_sym.mm")
+        << "%%MatrixMarket matrix array real symmetric\n"
+        << "3 3\n1\n2\n3\n4\n5\n6\n";
+
+    const std::vector<double> expected{1, 2, 3, 2, 4, 5, 3, 5, 6};
+    std::vector<double> val;
+    amgcl::io::mm_reader("test_io_sym.mm")(val);
+    BOOST_CHECK_EQUAL_COLLECTIONS(val.begin(), val.end(), expected.begin(), expected.end());
+
+    // The middle row needs entries from both sides of the diagonal.
+    amgcl::io::mm_reader("test_io_sym.mm")(val, 1, 2);
+    BOOST_CHECK_EQUAL_COLLECTIONS(val.begin(), val.end(), expected.begin() + 3, expected.begin() + 6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
